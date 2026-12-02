@@ -220,7 +220,7 @@ TOOLS = {
     "mcgs_control_update": {
         "fn": _guarded(labels_mod.update_control),
         "description": (
-            '修改窗口里的一个控件并保存。任意类型都能改。\n必填：window、index、project。其余字段只传要改的。\n位置尺寸：x、y、width、height（只给 x 或 y 是平移，只给 width/height 是缩放）。\n外观：fill、border_color、border_width、text_color、font_size、font_face、font_weight。除文字标签外，其余控件的外观由内嵌图片绘制，改颜色不会生效（返回值 warnings 会提示）。\n文字：caption 只用于文字标签(0x5008)；开关(0x5028)和指示灯(0x502A)用 text_off / text_on / text_font。\n变量：variable 绑通道；输入框另有 max_variable 绑上限。\n数值格式：decimals、natural_decimals、min_integer_digits、unit、unit_enabled、minimum、maximum，只用于输入框(0x5025)。\n按钮动作：action_variable 改已有动作的目标，action_mode 改 5 种模式之一；按钮没有动作时无法新增。\n字段用错类型返回 UNSUPPORTED_CONTROL。写操作，整页重建，约 10-15 秒。'
+            '修改窗口里的一个控件并保存。任意类型都能改。\n必填：window、index、project。其余字段只传要改的。\n位置尺寸：x、y、width、height（只给 x 或 y 是平移，只给 width/height 是缩放）。\n外观：fill、border_color、border_width、text_color、font_size、font_face、font_weight。除文字标签外，其余控件的外观由内嵌图片绘制，改颜色不会生效（返回值 warnings 会提示）。\n文字：caption 只用于文字标签(0x5008)；开关(0x5028)和指示灯(0x502A)用 text_off / text_on / text_font。\n变量：variable 绑通道，只适用于输入框、指示灯、开关；输入框另有 max_variable 绑上限。按钮存的是动作脚本，传 variable 一律返回 UNSUPPORTED_CONTROL，要改按钮动作请用 action_variable。\n数值格式：decimals、natural_decimals、min_integer_digits、unit、unit_enabled、minimum、maximum，只用于输入框(0x5025)。\n按钮动作：action_variable 改已有动作的目标，action_mode 改 5 种模式之一；按钮没有动作时无法新增。\n字段用错类型返回 UNSUPPORTED_CONTROL。写操作，整页重建，约 10-15 秒。'
         ),
         "input_schema": {
             "type": "object",

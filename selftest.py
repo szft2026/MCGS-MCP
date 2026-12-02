@@ -625,13 +625,14 @@ def main():
         check("按钮解绑 -> 拒绝",
               r.get("error_code") == "UNSUPPORTED_CONTROL", str(r.get("error_code")))
 
-        # 按钮的动作是脚本，传完整脚本应被接受（脚本内容不按通道名校验）
+        # 新建按钮没有动作脚本，工具不支持新增动作（动作块布局因组件而异），
+        # 所以传完整脚本也应被拒绝，而且不能改动工程
         script = channels[0] + "=" + channels[0] + "*1.01"
         r = c.call("mcgs_control_update", {
             "window": SCRATCH, "index": 0, "variable": script})
-        got = (r.get("controls") or [{}])[0].get("variable")
-        check("按钮传完整脚本 -> 接受",
-              r.get("ok") and got == script, str(got)[:40])
+        check("无动作按钮传完整脚本 -> 拒绝",
+              r.get("error_code") == "UNSUPPORTED_CONTROL",
+              str(r.get("error_code")))
     clear(c)
 
     print()

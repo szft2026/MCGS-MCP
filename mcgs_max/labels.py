@@ -230,7 +230,7 @@ def _apply_to_payload(records: list[dict], index: int, fields: dict,
         if type_id != 0x5025:
             raise page.PageError(
                 "UNSUPPORTED_CONTROL",
-                f"序号 {index} 是 {kind}，只有数值输入有最大值变量槽。")
+                f"序号 {index} 是 0x{type_id:04X}，只有输入框(0x5025)有最大值变量槽。")
         try:
             payload = binding.write_max_binding(
                 payload, _prefixes, get("max_variable"), type_id)

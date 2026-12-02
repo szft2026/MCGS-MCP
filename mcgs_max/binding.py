@@ -164,10 +164,6 @@ def _slot_offset(payload: bytes, type_id: int, index: int | None) -> int:
 BUTTON_TYPE = 0x5027
 
 
-def _looks_like_script(text: str) -> bool:
-    return "=" in text or "\n" in text
-
-
 def write_binding(payload: bytes, prefixes: list[str], variable: str,
                   type_id: int) -> bytes:
     """Point the control at `variable`, or clear its binding when empty.
@@ -176,20 +172,15 @@ def write_binding(payload: bytes, prefixes: list[str], variable: str,
     name written into its slot; the switch needs two consecutive slots, which is
     handled by writing the second slot too.
 
-    A button stores an action script rather than a single channel, so a bare
-    channel name is rejected for buttons — assigning one would overwrite the
-    script.
+    A button stores an action script rather than a channel binding, so every
+    write is rejected for buttons. Use ``controls.set_action_variable`` to
+    retarget an existing action.
     """
-    if type_id == BUTTON_TYPE and variable and not _looks_like_script(variable):
+    if type_id == BUTTON_TYPE:
         raise FormatError(
-            "按钮存的是动作脚本，不是单个通道名。"
-            "整体替换脚本请传入完整内容（含 = 或换行）；"
-            "若只想改某个通道，请先在 MCGS 里确认脚本结构。")
-
-    if type_id == BUTTON_TYPE and variable == "":
-        raise FormatError(
-            "按钮的动作是一段脚本，清空它会删除整段动作。"
-            "如需去掉动作，请在 MCGS 的属性框里操作。")
+            "按钮存的是动作脚本，不能用 variable 绑定。"
+            "已有动作的按钮请用 action_variable 改目标变量、action_mode 改动作模式；"
+            "没有动作的按钮暂不支持新增，请在 MCGS 里先加一个动作。")
 
     current = read_binding(payload, prefixes)
 
