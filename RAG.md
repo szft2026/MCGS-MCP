@@ -31,6 +31,7 @@
 | `mcgs_get_window` | `window` `project` | 读窗口内全部控件 |
 | `mcgs_label_add` | `window` `caption` `x` `y` `width` `height` `project` | 新增文字标签 |
 | `mcgs_control_add` | `window` `kind` `x` `y` `width` `height` `project` | 新增按钮/开关/灯/输入框 |
+| `mcgs_hmi_import` | `window` `components` `project` | 按 hmi-craft-ai 组件列表批量生成并绑定（可选 `replace`、`native_structures`） |
 | `mcgs_control_update` | `window` `index` `project` | 修改一个控件 |
 | `mcgs_controls_update` | `window` `updates` `project` | 批量修改，一次重建 |
 | `mcgs_control_delete` | `window` `index` `project` | 删除一个控件 |

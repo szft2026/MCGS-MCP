@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from . import device as device_mod
+from . import hmi_adapter as hmi_mod
 from . import labels as labels_mod
 from . import page
 from . import project as project_mod
@@ -403,6 +404,83 @@ TOOLS = {
                 },
             },
             "required": ["window", "kind", "x", "y", "width", "height", "project"],
+            "additionalProperties": False,
+        },
+    },
+    "mcgs_hmi_import": {
+        "fn": _guarded(hmi_mod.hmi_import),
+        "description": (
+            '把 hmi-craft-ai 风格的组件列表一次性写入窗口并保存（第 9 个工具，融合适配层）。\n'
+            '必填：window、components、project。可选：replace（默认 false 追加；true 清空原页再写）、'
+            'native_structures（hmi-craft-ai 的 native-structures.json 路径，缺省自动查找）。\n'
+            'components 每项必填 kind、rect [left,top,right,bottom]。\n'
+            '核心类型用 6353 模板重建：label（caption/font_size/font_face/font_weight/text_color/fill）、'
+            'numeric_output（variable 表达式、decimals、font_*、fill）、'
+            'numeric_input（variable、decimals/unit/unit_enabled/minimum/maximum 等格式）、'
+            'bit_switch / lamp（text_off/text_on/text_font、variable、fill）、'
+            'button（caption 或 text_off、action_window、fill）。\n'
+            'picture 需提供 6353 兼容的 native_payload_hex。\n'
+            '扩展五类 gauge / percentage_fill / realtime_trend / alarm_strip / alarm_browser '
+            '直接取 hmi-craft-ai 的中性载荷（需本机装有该技能或指定路径），暂不支持绑定变量。\n'
+            '写操作，整页重建一次，约 10-15 秒。'
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "window": {"type": "string", "description": "目标窗口名"},
+                "replace": {"type": "boolean",
+                            "description": "true 表示先清空原页再写；默认 false 追加"},
+                "native_structures": {"type": "string",
+                                      "description": "hmi-craft-ai native-structures.json 路径，可选"},
+                "components": {
+                    "type": "array",
+                    "description": "组件列表",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "kind": {"type": "string",
+                                     "enum": ["label", "numeric_output", "numeric_input",
+                                              "bit_switch", "lamp", "button", "picture",
+                                              "gauge", "percentage_fill", "realtime_trend",
+                                              "alarm_strip", "alarm_browser"]},
+                            "rect": {"type": "array", "items": {"type": "integer"},
+                                     "minItems": 4, "maxItems": 4},
+                            "name": {"type": "string"},
+                            "caption": {"type": "string"},
+                            "text_off": {"type": "string"},
+                            "text_on": {"type": "string"},
+                            "text_font": {"type": "string"},
+                            "fill": {"type": "string"},
+                            "text_color": {"type": "string"},
+                            "border_color": {"type": "string"},
+                            "border_width": {"type": "integer"},
+                            "font_size": {"type": "integer"},
+                            "font_face": {"type": "string"},
+                            "font_weight": {"type": "integer"},
+                            "variable": {"type": "string"},
+                            "action_window": {"type": "string"},
+                            "decimals": {"type": "integer"},
+                            "natural_decimals": {"type": "boolean"},
+                            "min_integer_digits": {"type": "integer"},
+                            "unit": {"type": "string"},
+                            "unit_enabled": {"type": "boolean"},
+                            "minimum": {"type": "number"},
+                            "maximum": {"type": "number"},
+                            "native_payload_hex": {"type": "string"},
+                        },
+                        "required": ["kind", "rect"],
+                        "additionalProperties": False,
+                    },
+                },
+                "project": {
+                    "type": "string",
+                    "description": (
+                        "要操作的工程。必填。可以是完整路径、工程名，"
+                        "或能唯一匹配的片段。"
+                    ),
+                },
+            },
+            "required": ["window", "components", "project"],
             "additionalProperties": False,
         },
     },

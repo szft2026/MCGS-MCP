@@ -131,7 +131,7 @@ tool_timeout_sec = 120
 
 **⑤ 重启或触发重载**
 
-保存 `cordis.patch.yml` 后 DSH 会热重载 profile，十几秒后工具列表出现 8 个 `mcgs_*` 工具。
+保存 `cordis.patch.yml` 后 DSH 会热重载 profile，十几秒后工具列表出现 9 个 `mcgs_*` 工具。
 
 **⑥ 验证**
 
@@ -147,7 +147,7 @@ mcgs_get_device     能读到 PLC 通道表
 
 ## 工具
 
-共 8 个。读的三个约 100 ms；写的五个各约 10 秒（整页重建 + 保存 + 组态检查），
+共 9 个。读的三个约 100 ms；写的六个各约 10 秒（整页重建 + 保存 + 组态检查），
 窗口越大越慢，同一页的多处修改用 mcgs_controls_update 合并成一次。
 
 | 工具 | 作用 | 必填 |
@@ -157,11 +157,27 @@ mcgs_get_device     能读到 PLC 通道表
 | `mcgs_get_window` | 读画面：全部控件的坐标/文字/颜色/字体/变量/数值格式 | `window` `project` |
 | `mcgs_label_add` | 加一个文字标签 | `window` `caption` `x` `y` `width` `height` `project` |
 | `mcgs_control_add` | 加按钮 / 开关 / 指示灯 / 输入框 | `window` `kind` `x` `y` `width` `height` `project` |
+| `mcgs_hmi_import` | 按 hmi-craft-ai 组件列表批量生成并绑定（融合适配层，见下） | `window` `components` `project` |
 | `mcgs_control_update` | 改一个控件（任意类型） | `window` `index` `project` |
 | `mcgs_controls_update` | 批量改，整页只重建一次 | `window` `updates` `project` |
 | `mcgs_control_delete` | 删一个控件（任意类型） | `window` `index` `project` |
 
 **`window` 和 `project` 都是必填**，工具不做猜测。`project` 接受完整路径、工程名或唯一片段。
+
+### 与 hmi-craft-ai 的融合（`mcgs_hmi_import`）
+
+`components` 每项是 `{kind, rect:[l,t,r,b], ...}`。核心类型（label、numeric_output、
+numeric_input、bit_switch、lamp、button）由本包用 6353 模板重建；扩展五类
+（gauge、percentage_fill、realtime_trend、alarm_strip、alarm_browser）在运行时从
+hmi-craft-ai 的 `native-structures.json` 取中性载荷（需安装该技能，或用
+`native_structures` 参数/`HMI_CRAFT_AI_STRUCTURES` 环境变量指定路径，不复制其代码）。
+
+- `picture` 需要提供 6353 兼容的 `native_payload_hex`；hmi-craft-ai 的原始 picture
+  载荷与其它控件混用会让 6353 崩溃，`numeric_output` 原始载荷会被 6353 拒绝。
+- 输入框带 `variable` 且同时给了 `decimals` 等格式时，工具会自动二次写入格式
+  （MCGS 首次绑定会重置数值格式）。
+- 扩展五类暂不支持改 rect 和绑定变量（会写入 warnings）；`replace:true` 清空原页再写，
+  默认追加。
 
 `mcgs_control_update` 的可选参数共 25 个：
 
